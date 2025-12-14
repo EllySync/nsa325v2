@@ -1,0 +1,28 @@
+#!/bin/sh
+# NFS Server init script for NSA325v2
+
+NFS_DIR="/opt/var/lib/nfs"
+
+start() {
+    echo "Starting NFS server..."
+    mkdir -p $NFS_DIR
+    touch $NFS_DIR/etab $NFS_DIR/rmtab $NFS_DIR/xtab
+    pidof portmap > /dev/null || /opt/sbin/portmap
+    sleep 1
+    /opt/sbin/rpc.nfsd 8
+    /opt/sbin/rpc.mountd
+    /opt/sbin/exportfs -a
+    /opt/sbin/exportfs -v
+}
+
+stop() {
+    killall rpc.mountd rpc.nfsd 2>/dev/null
+    /opt/sbin/exportfs -ua
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop; sleep 2; start ;;
+    *) echo "Usage: $0 {start|stop|restart}" ;;
+esac
